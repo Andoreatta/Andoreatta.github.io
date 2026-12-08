@@ -21,6 +21,8 @@
     .repo-cta strong { display: block; color: #ffb3c7; font-size: 1.2rem; line-height: 1.3; }
     .repo-cta span { display: block; margin-top: 7px; overflow-wrap: anywhere; font-size: 0.95rem; }
     .repo-cta:hover { background: #351924; }
+    .scope-note { margin: 14px 0 0; padding: 10px 12px; border: 1px dashed #5b4650; color: #c1b492; font-size: 0.86rem; line-height: 1.55; }
+    .scope-note strong { color: #f08ca3; }
     .panel { margin-top: 22px; padding: 20px; border: 1px solid #3a3034; background: #141011; }
     .modes { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; }
     .modes a { padding: 6px 10px; border: 1px solid #5b4650; text-decoration: none; }
@@ -45,6 +47,11 @@
   <p class="eyebrow">Security research · public PoC</p>
   <h1>Froala Editor: iframe <code>javascript:</code> URL normalization bypass</h1>
   <p>Affected releases tested: <strong>3.2.0–5.6.0</strong> · CWE-79 · CVSS 3.1 6.1 Medium · Credit: Lucas Andreatta</p>
+  <p class="scope-note">
+    <strong>Scope:</strong> this advisory covers 3.2.0–5.6.0. Froala 5.6.1 is a separate
+    follow-up issue; its encoded-colon bypass is documented
+    <a href="/security/froala-5.6.1-encoded-colon-bypass/">on the 5.6.1 page</a>.
+  </p>
 
   <div class="warning">
     <strong>Benign demonstration.</strong> The payload only sets <code>window.__poc = 1</code>.
@@ -126,10 +133,12 @@
   document.getElementById('mode-on').setAttribute('aria-current', String(useDp));
   document.getElementById('mode-off').setAttribute('aria-current', String(!useDp));
 
-  function loadScript(src) {
+  function loadScript(src, integrity) {
     return new Promise((resolve, reject) => {
       const script = document.createElement('script');
       script.src = src;
+      script.integrity = integrity;
+      script.crossOrigin = 'anonymous';
       script.onload = resolve;
       script.onerror = () => reject(new Error('Failed to load ' + src));
       document.head.appendChild(script);
@@ -139,11 +148,21 @@
   const css = document.createElement('link');
   css.rel = 'stylesheet';
   css.href = cdn + '/froala-editor@5.6.0/css/froala_editor.pkgd.min.css';
+  css.integrity = 'sha384-HoUbgr3jPQiVuU+aSXYG/SC9T6xG7hwh1AVVDW0Orup0z2eEWEr2UcyPZ2jepFGJ';
+  css.crossOrigin = 'anonymous';
   document.head.appendChild(css);
 
   try {
-    if (useDp) await loadScript(cdn + '/dompurify@3.5.0/dist/purify.min.js');
-    await loadScript(cdn + '/froala-editor@5.6.0/js/froala_editor.pkgd.min.js');
+    if (useDp) {
+      await loadScript(
+        cdn + '/dompurify@3.5.0/dist/purify.min.js',
+        'sha384-DOUwTXbuiiQxlONuue5N42674XXDfjIJ/LTPtJMZ2ZV1Ir4NRQ3OnM/yM505YQAc'
+      );
+    }
+    await loadScript(
+      cdn + '/froala-editor@5.6.0/js/froala_editor.pkgd.min.js',
+      'sha384-5qH9AgzmQno9gowPCzo+IKdVeyWxNuhjmr2hHoaGcyxh1ucLYg37xpvsbc1Lpvg2'
+    );
 
     window.__poc = undefined;
     const options = {
