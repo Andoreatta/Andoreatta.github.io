@@ -35,6 +35,8 @@
     .hit { color: #7ee2a8; font-weight: 700; }
     .miss { color: #ff8a8a; font-weight: 700; }
     .muted { color: #8c7c66; font-size: 0.88rem; }
+    .license-note { margin: 14px 0 0; padding: 10px 12px; border: 1px dashed #5b4650; color: #c1b492; font-size: 0.84rem; line-height: 1.55; }
+    .license-note strong { color: #f08ca3; }
     #result { min-height: 60px; }
   </style>
 </head>
@@ -68,6 +70,13 @@
       <a id="mode-on" href="?dp=on">DOMPurify ON</a>
       <a id="mode-off" href="?dp=off">DOMPurify OFF</a>
     </div>
+
+    <p class="license-note">
+      <strong>No Froala license key is configured.</strong> Froala 5.6.0 shows a licensing
+      notice, but that notice does not disable editor initialization or <code>html.set()</code>.
+      The bypass still executes without a key. Adding the public trial key would introduce an
+      external license check and is not required for this reproduction.
+    </p>
 
     <label for="editor">Froala editor</label>
     <div id="editor"></div>
