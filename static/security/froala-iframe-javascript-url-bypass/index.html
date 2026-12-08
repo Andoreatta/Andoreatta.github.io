@@ -274,7 +274,8 @@
   } catch (error) {
     document.getElementById('result').textContent = error.message;
     runStatus.textContent = 'Editor failed to load.';
-    setBusy(false);
+    runButton.disabled = true;
+    resetButton.disabled = true;
     console.error('[Froala PoC]', error);
   }
 })();
