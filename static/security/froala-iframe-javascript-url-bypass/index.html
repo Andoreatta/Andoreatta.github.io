@@ -107,6 +107,11 @@
       The browser decodes <code>%0a</code> to a newline, ending the <code>//</code> comment;
       the remaining JavaScript executes after Froala has restored <code>%3A//</code> to <code>://</code>.
     </p>
+    <p>
+      <strong>Follow-up:</strong> Froala 5.6.1 blocks this exact payload, but a pre-encoded
+      colon variant still executes:
+      <a href="/security/froala-5.6.1-encoded-colon-bypass/">5.6.1 encoded-colon bypass PoC</a>.
+    </p>
   </section>
 </main>
 
