@@ -29,6 +29,11 @@
     .modes { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; }
     .modes a { padding: 6px 10px; border: 1px solid #5b4650; text-decoration: none; }
     .modes a[aria-current="true"] { border-color: #d2738a; color: #f08ca3; }
+    .test-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 14px 0; }
+    .test-actions button { padding: 7px 11px; border: 1px solid #5b4650; background: #1a1418; color: #f8e9ee; font: inherit; font-size: 0.86rem; cursor: pointer; }
+    .test-actions button:hover:not(:disabled) { border-color: #f08ca3; background: #26151c; }
+    .test-actions button:disabled { cursor: wait; opacity: 0.55; }
+    #run-status { color: #8c7c66; font-size: 0.84rem; }
     .license-note { margin: 14px 0 0; padding: 10px 12px; border: 1px dashed #5b4650; color: #c1b492; font-size: 0.84rem; line-height: 1.55; }
     .license-note strong { color: #f08ca3; }
     .tests { display: grid; grid-template-columns: repeat(auto-fit, minmax(430px, 1fr)); gap: 16px; }
@@ -93,6 +98,12 @@
       <code>htmlExecuteScripts: false</code>.
     </p>
 
+    <div class="test-actions">
+      <button id="run-both" type="button" disabled>Run both again</button>
+      <button id="reset-both" type="button" disabled>Reset</button>
+      <span id="run-status" role="status">Loading editors…</span>
+    </div>
+
     <div class="tests">
       <article class="test">
         <h3 id="old-title">Original payload — expected blocked</h3>
@@ -154,6 +165,17 @@
   const newPayload = '<iframe src="javascript%3A//%0atop.__poc_new=1"></iframe>';
   const cdn = 'https://cdn.jsdelivr.net/npm';
   const text = (id, value) => { document.getElementById(id).textContent = String(value); };
+  const runButton = document.getElementById('run-both');
+  const resetButton = document.getElementById('reset-both');
+  const runStatus = document.getElementById('run-status');
+  const config = {
+    htmlExecuteScripts: false,
+    heightMin: 120,
+    toolbarButtons: [['bold', 'italic', 'underline'], ['insertLink', 'undo', 'redo']]
+  };
+  let oldEditor = null;
+  let newEditor = null;
+  let running = false;
 
   document.getElementById('mode-on').setAttribute('aria-current', String(useDp));
   document.getElementById('mode-off').setAttribute('aria-current', String(!useDp));
@@ -170,11 +192,16 @@
     });
   }
 
-  function mount(selector, options) {
+  function setBusy(busy) {
+    runButton.disabled = busy;
+    resetButton.disabled = busy;
+  }
+
+  function mount(selector) {
     return new Promise((resolve, reject) => {
       try {
         new FroalaEditor(selector, {
-          ...options,
+          ...config,
           events: {
             initialized() { resolve(this); }
           }
@@ -190,47 +217,11 @@
     return frame ? frame.getAttribute('src') : null;
   }
 
-  const css = document.createElement('link');
-  css.rel = 'stylesheet';
-  css.href = cdn + '/froala-editor@5.6.1/css/froala_editor.pkgd.min.css';
-  css.integrity = 'sha384-3rGfcfORxxfriZcZqLrIXI2F23bVzBPMFoElNTJmX/WiI+Oq4kx4ACq/JcuekJ/f';
-  css.crossOrigin = 'anonymous';
-  document.head.appendChild(css);
-
-  try {
-    if (useDp) {
-      await loadScript(
-        cdn + '/dompurify@3.5.0/dist/purify.min.js',
-        'sha384-DOUwTXbuiiQxlONuue5N42674XXDfjIJ/LTPtJMZ2ZV1Ir4NRQ3OnM/yM505YQAc'
-      );
-    }
-    await loadScript(
-      cdn + '/froala-editor@5.6.1/js/froala_editor.pkgd.min.js',
-      'sha384-S0l1XxvbpHKqnfvrRhw9c+JaNlzM2URZwVPsEXxeIJ78X4LrFrisYdSR8l2TOunC'
-    );
-
-    const shared = {
-      htmlExecuteScripts: false,
-      heightMin: 120,
-      toolbarButtons: [['bold', 'italic', 'underline'], ['insertLink', 'undo', 'redo']]
-    };
-    if (useDp) shared.DOMPurify = window.DOMPurify;
-
-    window.__poc_old = undefined;
-    window.__poc_new = undefined;
-    const [oldEditor, newEditor] = await Promise.all([
-      mount('#editor-old', shared),
-      mount('#editor-new', shared)
-    ]);
-
-    oldEditor.html.set(oldPayload);
-    newEditor.html.set(newPayload);
-    await new Promise((resolve) => setTimeout(resolve, 900));
-
+  function renderResult() {
     const result = {
       dompurify: typeof window.DOMPurify,
       dompurifyVersion: window.DOMPurify?.version ?? null,
-      htmlExecuteScripts: shared.htmlExecuteScripts,
+      htmlExecuteScripts: config.htmlExecuteScripts,
       old: { marker: window.__poc_old ?? null, src: frameSrc('#editor-old') },
       new: { marker: window.__poc_new ?? null, src: frameSrc('#editor-new') }
     };
@@ -258,9 +249,104 @@
     newResult.className = 'result ' + (result.new.marker === 1 ? 'bypassed' : 'blocked');
 
     console.log('[Froala 5.6.1 PoC]', result);
+  }
+
+  async function runBoth() {
+    if (!oldEditor || !newEditor || running) return;
+    running = true;
+    setBusy(true);
+    runStatus.textContent = 'Running both payloads…';
+    window.__poc_old = undefined;
+    window.__poc_new = undefined;
+    window.__poc561Result = null;
+
+    text('dp-state', typeof window.DOMPurify === 'function'
+      ? `active ${window.DOMPurify.version ?? 'unknown'}`
+      : 'not loaded');
+    text('exec-scripts', String(config.htmlExecuteScripts));
+    text('old-marker', 'running…');
+    text('new-marker', 'running…');
+    text('old-src', 'running…');
+    text('new-src', 'running…');
+    document.getElementById('old-result').className = 'result';
+    document.getElementById('new-result').className = 'result';
+    document.getElementById('old-result').textContent = 'Running…';
+    document.getElementById('new-result').textContent = 'Running…';
+
+    oldEditor.html.set('');
+    newEditor.html.set('');
+    oldEditor.html.set(oldPayload);
+    newEditor.html.set(newPayload);
+
+    setTimeout(() => {
+      try {
+        renderResult();
+        runStatus.textContent = 'Run complete.';
+      } finally {
+        running = false;
+        setBusy(false);
+      }
+    }, 900);
+  }
+
+  function resetBoth() {
+    if (!oldEditor || !newEditor || running) return;
+    oldEditor.html.set('');
+    newEditor.html.set('');
+    delete window.__poc_old;
+    delete window.__poc_new;
+    window.__poc561Result = null;
+
+    text('dp-state', typeof window.DOMPurify === 'function'
+      ? `active ${window.DOMPurify.version ?? 'unknown'}`
+      : 'not loaded');
+    text('exec-scripts', String(config.htmlExecuteScripts));
+    text('old-marker', 'not run');
+    text('new-marker', 'not run');
+    text('old-src', 'not run');
+    text('new-src', 'not run');
+    document.getElementById('old-result').className = 'result';
+    document.getElementById('new-result').className = 'result';
+    document.getElementById('old-result').textContent = 'Reset. Click "Run both again" to rerun the comparison.';
+    document.getElementById('new-result').textContent = 'Reset. Click "Run both again" to rerun the comparison.';
+    runStatus.textContent = 'Idle.';
+  }
+
+  const css = document.createElement('link');
+  css.rel = 'stylesheet';
+  css.href = cdn + '/froala-editor@5.6.1/css/froala_editor.pkgd.min.css';
+  css.integrity = 'sha384-3rGfcfORxxfriZcZqLrIXI2F23bVzBPMFoElNTJmX/WiI+Oq4kx4ACq/JcuekJ/f';
+  css.crossOrigin = 'anonymous';
+  document.head.appendChild(css);
+
+  runButton.addEventListener('click', runBoth);
+  resetButton.addEventListener('click', resetBoth);
+
+  try {
+    if (useDp) {
+      await loadScript(
+        cdn + '/dompurify@3.5.0/dist/purify.min.js',
+        'sha384-DOUwTXbuiiQxlONuue5N42674XXDfjIJ/LTPtJMZ2ZV1Ir4NRQ3OnM/yM505YQAc'
+      );
+    }
+    await loadScript(
+      cdn + '/froala-editor@5.6.1/js/froala_editor.pkgd.min.js',
+      'sha384-S0l1XxvbpHKqnfvrRhw9c+JaNlzM2URZwVPsEXxeIJ78X4LrFrisYdSR8l2TOunC'
+    );
+
+    if (useDp) config.DOMPurify = window.DOMPurify;
+    window.__poc_old = undefined;
+    window.__poc_new = undefined;
+    [oldEditor, newEditor] = await Promise.all([
+      mount('#editor-old'),
+      mount('#editor-new')
+    ]);
+    setBusy(false);
+    await runBoth();
   } catch (error) {
     text('old-result', error.message);
     text('new-result', error.message);
+    runStatus.textContent = 'Editor failed to load.';
     console.error('[Froala 5.6.1 PoC]', error);
   }
 })();
