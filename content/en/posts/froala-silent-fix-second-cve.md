@@ -1,6 +1,6 @@
 +++
-title = 'The silent fix that fixed nothing: from one Froala bypass to two CVEs'
-description = 'How an authorized assessment led to a Froala iframe javascript: bypass, and how the quiet 5.6.1 patch missed the encoded-colon variant and earned a second CVE.'
+title = 'the "silent fix" that fixed nothing (and got me a second CVE)'
+description = 'found a Froala XSS during an assessment, vendor shipped a quiet 5.6.1 fix, fix missed a variant, got two CVEs. classic.'
 date = 2026-12-30
 type = 'post'
 draft = false
@@ -9,86 +9,84 @@ tags = ['security', 'froala', 'cve', 'xss']
 categories = ['Security']
 +++
 
-In the last weeks of 2026 I ended up with two CVEs for the same area of the Froala WYSIWYG Editor: **CVE-2026-162745** (VulDB [VDB-467783](https://vuldb.com/vuln/467783)) for the original `iframe` `javascript:` URL normalization bypass in 3.2.0–5.6.0, and **CVE-2026-162746** (VulDB [VDB-467784](https://vuldb.com/vuln/467784)) for the follow-up in 5.6.1. The second one exists because a silent fix addressed the string I sent, not the bug underneath it.
+so. I ended up with two CVEs for basically the same corner of Froala: **CVE-2026-162745** (VulDB [VDB-467783](https://vuldb.com/vuln/467783)) for the original `iframe` `javascript:` bypass in 3.2.0–5.6.0, and **CVE-2026-162746** (VulDB [VDB-467784](https://vuldb.com/vuln/467784)) for the follow-up in 5.6.1.
 
-Here is how it happened.
+the second one exists because a fix went out quietly and fixed the exact string I sent, not the bug underneath it. classic.
 
-## The first finding: a sanitize-then-mutate bug
+## the first bug
 
-The first issue came up during an authorized security assessment of a third-party web application that embedded Froala. That observation was reported privately to the downstream client, then independently reproduced and validated against stock Froala releases from 3.2.0 through 5.6.0 in an isolated environment.
+this started during an authorized assessment of a third-party app that embedded Froala. reported it privately to the app owner, then reproduced it on stock Froala 3.2.0–5.6.0 in an isolated environment so there was zero doubt.
 
-The relevant behavior is not exotic. Froala's default allowlist includes `iframe` and `src`. When it processes a `javascript:` URL, `sanitizeURL()` rejects the scheme and percent-encodes the colon, turning
+the bug is honestly kinda silly. Froala's default allowlist allows `iframe` and `src`. when it sees a `javascript:` URL, `sanitizeURL()` says nope and percent-encodes the colon:
 
 ```html
 <iframe src="javascript://%0aparent.__poc=1"></iframe>
 ```
 
-into an encoded URL starting with `javascript%3A//`. The sanitizer runs on that encoded markup: DOMPurify sees no literal `javascript:` scheme and keeps the iframe and its `src`. Then, *after* sanitization has already completed, `html.set()` performs a global replacement:
+so it becomes `javascript%3A//...`. DOMPurify gets that encoded string, doesn't see a `javascript:` scheme, and keeps the iframe + `src`. then, *after* sanitization is done, `html.set()` does this:
 
 ```js
 value = value.replace(/%3A\/\//g, "://");
 ```
 
-That single line reconstructs the executable scheme. The browser decodes `%0a` into a newline, the newline ends the `//` comment, and the rest executes in the editor's embedding origin.
+and the executable scheme is just... back. browser decodes `%0a` to a newline, newline ends the `//` comment, `parent.__poc=1` runs in the embedding page's origin. gg.
 
-The same behavior showed up across the stock releases I tested, in both the packaged and core builds of 5.6.0, with `htmlExecuteScripts: false`, and with DOMPurify 3.5.0 active — global, explicit through `editor.opts.DOMPurify`, or absent. DOMPurify was invoked and still did not prevent execution, because by the time it saw the URL the colon was already encoded, and the dangerous transformation happened after it returned.
+it worked across the stock releases I tested, both packaged and core builds of 5.6.0, with `htmlExecuteScripts: false`, and with DOMPurify 3.5.0 active — global, explicit through `editor.opts.DOMPurify`, or absent. DOMPurify did run, it just didn't matter: it saw the encoded URL, and the ugly mutation happened after it was already done.
 
-The root cause is an ordering flaw: sanitize, then mutate, then never re-validate. I wrote the full report and published the PoC, evidence, and setup in [froala-iframe-javascript-url-bypass](https://github.com/Andoreatta/froala-iframe-javascript-url-bypass) and on the [disclosure page](https://serial.experiments.network/security/froala-iframe-javascript-url-bypass/).
+tl;dr the order is wrong: sanitize → mutate → never check the final string again. full report, PoC, and evidence are in [froala-iframe-javascript-url-bypass](https://github.com/Andoreatta/froala-iframe-javascript-url-bypass) and on the [disclosure page](https://serial.experiments.network/security/froala-iframe-javascript-url-bypass/).
 
-## The quiet 5.6.1 patch
+## then 5.6.1 showed up with a silent fix
 
-Froala 5.6.1 then arrived with a fix — without an advisory attached to it. The original payload stopped executing: the iframe `src` was removed. That is exactly where a lot of people would stop testing and call it done.
+Froala 5.6.1 shipped a fix with no advisory. the original payload stopped executing — iframe `src` got stripped. most people would test that and call it a day.
 
-I opened the new code instead. The patch added two checks:
+I opened the new code instead. the patch added two things:
 
-1. `hasScriptScheme()` strips control characters from the value and tests for a literal `javascript:` or `vbscript:` scheme.
-2. A new IFRAME/EMBED post-filter looks at the raw attribute value and removes the attribute when it sees the same literal scheme.
+1. `hasScriptScheme()` strips control characters and checks for a literal `javascript:` or `vbscript:` scheme.
+2. a new IFRAME/EMBED post-filter looks at the raw attribute and removes it if it sees the same literal scheme.
 
-Both checks are reasonable in isolation, and together they do block the exact payload I originally reported. They also both run *before* the final URL is rebuilt. The `%3A//` → `://` replacement was still there in `html.set()`. `sanitizeURL()` still preserved a pre-existing `%3A` escape, and DOMPurify still received a value that looked like an unknown scheme with `ALLOW_UNKNOWN_PROTOCOLS: true`.
+cool, both block my exact original payload. except both checks run *before* the URL gets rebuilt. the `%3A//` → `://` replace was still sitting in `html.set()`. `sanitizeURL()` still preserved an existing `%3A`. DOMPurify still got `ALLOW_UNKNOWN_PROTOCOLS: true` and a URL that didn't look like javascript.
 
-So the question became simple: what happens if the colon is already encoded before the new literal-scheme check runs?
+so I asked the obvious question: what if the colon is already encoded before the new check runs?
 
-## The second finding: the same bug, one layer earlier
+## one encoded colon later
 
-This payload did the job:
+this did it:
 
 ```html
 <iframe src="javascript%3A//%0atop.__poc_new=1"></iframe>
 ```
 
-The guard sees `javascript%3A//…`, not `javascript://…`, so it returns false and leaves the attribute alone. Later, `html.set()` restores `%3A//` to `://` after sanitization exactly as before, and the URL executes in the embedding origin.
+the guard sees `javascript%3A//...`, not `javascript://...`, returns false, and leaves the attribute alone. later `html.set()` does its `%3A//` → `://` thing after sanitization like nothing happened, and the URL runs in the embedding origin.
 
-Uppercase `%3A` matters: Froala's restoration replacement is case-sensitive, so lowercase `%3a` is not restored and does not execute. But there was plenty of room around that detail:
+uppercase `%3A` matters because the restore replace is case-sensitive — lowercase `%3a` doesn't come back. still, there was plenty of room around that:
 
-- mixed-case schemes such as `JaVaScRiPt%3A//…`;
-- a leading tab before the scheme;
-- alternative line terminators: `%0d`, `%E2%80%A8`, `%E2%80%A9`;
-- Code View input through the real `textarea.fr-code`;
-- initialization from a prefilled `<textarea>`;
-- `form action="javascript%3A//…"`;
-- packaged and core builds, DOMPurify absent, global, or explicit.
+- mixed-case schemes, like `JaVaScRiPt%3A//...`
+- a leading tab before the scheme
+- other line endings: `%0d`, `%E2%80%A8`, `%E2%80%A9`
+- Code View input through the real `textarea.fr-code`
+- init from a prefilled `<textarea>`
+- `form action="javascript%3A//..."`
+- packaged and core builds, DOMPurify off, global, or explicit
 
-The cases that did not work were equally useful to map: `html.insert()` does not apply the restoration, lowercase `%3a` is not restored, double-encoded colons (`%253A`) and encoded slashes (`%3A%2F%2F`) do not execute, and entity-encoded colons are blocked. The final evidence matrix has 123 records: 61 bypass, 58 blocked, and 4 informational. The side-by-side PoC, source excerpts, and methodology are in [froala-5.6.1-encoded-colon-bypass](https://github.com/Andoreatta/froala-5.6.1-encoded-colon-bypass) and on the [5.6.1 disclosure page](https://serial.experiments.network/security/froala-5.6.1-encoded-colon-bypass/).
+the stuff that didn't work was useful too: `html.insert()` doesn't apply the restore, lowercase `%3a` is dead, double-encoded colons (`%253A`) and encoded slashes (`%3A%2F%2F`) don't execute, and entity-encoded colons get blocked. final matrix: 123 records — 61 bypass, 58 blocked, 4 informational. side-by-side PoC, source excerpts, and methodology are in [froala-5.6.1-encoded-colon-bypass](https://github.com/Andoreatta/froala-5.6.1-encoded-colon-bypass) and on the [5.6.1 page](https://serial.experiments.network/security/froala-5.6.1-encoded-colon-bypass/).
 
-## Why it became a second CVE
+## why this became CVE #2
 
-The 5.6.1 issue is not just "the old bug still works". The old payload is blocked. What failed is the *attempted fix itself*: a new guard that checks the wrong representation of the URL, while the original post-sanitization rewrite remains in place. That is a separate vulnerability in a separate release, so it went through its own disclosure path.
+it's not just "old bug still works." the old payload is blocked. what failed is the attempted fix itself: a new guard checking the wrong representation of the URL, while the original post-sanitize rewrite stayed right where it was. separate bug in a separate release, so it got its own disclosure path.
 
-Both submissions were accepted by VulDB:
+VulDB accepted both submissions:
 
 - **CVE-2026-162745** — VDB-467783, submit #1148261, Froala WYSIWYG Editor 3.2.0–5.6.0 XSS.
 - **CVE-2026-162746** — VDB-467784, submit #1148330, Froala 5.6.1 stored and DOM-based XSS (CWE-79).
 
-I also spoke directly with Froala's developer and creator, who knew the disclosure was going forward through the CNA.
+also talked directly with Froala's developer and creator; he knew I was going forward with the disclosure through the CNA.
 
-## What I took from this
+## stuff I took away
 
-A few things stuck with me:
+- **read the diff, not just the crash.** a patch that blocks one payload is a hypothesis. the diff shows what the dev was thinking, and where that thinking has holes.
+- **test the mechanism, not the string.** the bug was never "the literal substring `javascript:`". it was "encode the scheme, sanitize, then decode it back after sanitization." any fix that only filters one representation is gonna miss the next one.
+- **silent fixes hide regressions.** shipping a security fix with no advisory means users don't know to upgrade, and an incomplete fix looks finished. the follow-up only existed because the first fix was partial, and it was only visible by comparing the patch to the original root cause.
+- **sanitize-then-mutate is cursed.** if HTML or a URL gets edited after the sanitizer returns, validate the exact final string that hits the sink.
+- **encoded forms aren't edge cases.** `%3A` vs `:`, upper vs lower case, control chars, line separators — that's just normal URL handling on the web. put it in your regression tests.
 
-- **Review the fix, not just the crash.** A patch that blocks one payload is a hypothesis. The diff tells you what the developer was thinking, and where that thinking has gaps.
-- **Test the mechanism, not the string.** The bug was never "the literal substring `javascript:`". It was "percent-encode the scheme, sanitize, then decode it back after sanitization". Any fix that only filters one representation of the scheme will miss the next one.
-- **Silent fixes hide regressions.** Shipping a security fix with no advisory makes it hard for users to know they should upgrade, and easy for an incomplete fix to look finished. The follow-up bug only existed because the first fix was partial, and the second one was only visible by comparing the patch to the original root cause.
-- **Sanitize-then-mutate is a red flag.** If HTML or a URL is edited after the sanitizer returns, validate the exact final string that reaches the sink.
-- **Encoded forms are not edge cases.** `%3A` versus `:`, uppercase versus lowercase, control characters, and line separators are normal parts of URL handling on the web. They belong in regression tests.
-
-Two CVEs from one bypass is a decent outcome for the report, but the better outcome would have been one complete fix. If you maintain an editor or any rich-text sanitizer, the checklists and evidence in both repositories are there to help you avoid the same trap.
+two CVEs from one bypass is a cool outcome for the report, but the better timeline is one complete fix. if you maintain an editor or a rich-text sanitizer, the repos have the checklists and evidence — go break your own stuff before someone else does.
