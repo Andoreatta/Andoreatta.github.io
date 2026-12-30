@@ -39,7 +39,7 @@ tl;dr the order is wrong: sanitize → mutate → never check the final string a
 
 Froala 5.6.1 shipped a fix with no advisory. the original payload stopped executing — iframe `src` got stripped. most people would test that and call it a day.
 
-I opened the new code instead. the patch added two things:
+honestly? I only went this hard because the first report got ignored — no response, nothing. I was mad enough to go full spite mode: fine, I'll tear apart your silent patch myself. so I opened the new code. the patch added two things:
 
 1. `hasScriptScheme()` strips control characters and checks for a literal `javascript:` or `vbscript:` scheme.
 2. a new IFRAME/EMBED post-filter looks at the raw attribute and removes it if it sees the same literal scheme.
@@ -88,5 +88,6 @@ also talked directly with Froala's developer and creator; he knew I was going fo
 - **silent fixes hide regressions.** shipping a security fix with no advisory means users don't know to upgrade, and an incomplete fix looks finished. the follow-up only existed because the first fix was partial, and it was only visible by comparing the patch to the original root cause.
 - **sanitize-then-mutate is cursed.** if HTML or a URL gets edited after the sanitizer returns, validate the exact final string that hits the sink.
 - **encoded forms aren't edge cases.** `%3A` vs `:`, upper vs lower case, control chars, line separators — that's just normal URL handling on the web. put it in your regression tests.
+- **spite is a great debugger.** the second CVE literally exists because the first report got ignored and I was too pissed off to let the silent patch slide. use whatever fuel works, just channel it into evidence.
 
 two CVEs from one bypass is a cool outcome for the report, but the better timeline is one complete fix. if you maintain an editor or a rich-text sanitizer, the repos have the checklists and evidence — go break your own stuff before someone else does.

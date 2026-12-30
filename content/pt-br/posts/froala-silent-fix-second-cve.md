@@ -39,7 +39,7 @@ resumo: a ordem tá errada — sanitiza → muta → nunca mais confere a string
 
 o Froala 5.6.1 lançou uma correção sem advisory. o payload original parou de executar — o `src` do iframe sumia. a maioria das pessoas testa isso e dá por encerrado.
 
-eu fui ler o código novo. o patch adicionou duas coisas:
+sinceramente? eu só fui tão fundo porque o primeiro report foi ignorado — sem resposta, nada. fiquei com tanta raiva que entrei em modo puro ódio: beleza, vou desmontar esse patch silencioso na mão. aí abri o código novo. o patch adicionou duas coisas:
 
 1. `hasScriptScheme()` tira caracteres de controle e procura um esquema literal `javascript:` ou `vbscript:`.
 2. um pós-filtro novo de IFRAME/EMBED olha o valor bruto do atributo e remove se achar o mesmo esquema literal.
@@ -88,5 +88,6 @@ também falei diretamente com o desenvolvedor e criador do Froala; ele sabia que
 - **fix silencioso esconde regressão.** lançar correção de segurança sem advisory significa que o pessoal não sabe que precisa atualizar, e um fix incompleto parece resolvido. o follow-up só existiu porque o primeiro fix foi parcial, e só ficou visível comparando o patch com a causa raiz original.
 - **sanitize-then-mutate é cursed.** se HTML ou URL é editado depois que o sanitizador retorna, valida exatamente a string final que chega no sink.
 - **forma codificada não é edge case.** `%3A` vs `:`, maiúscula vs minúscula, caracteres de controle, separadores de linha — isso é tratamento normal de URL na web. bota no teste de regressão.
+- **ódio é um ótimo debugger.** o segundo CVE existe literalmente porque o primeiro report foi ignorado e eu fiquei com raiva suficiente pra não deixar o patch silencioso passar. usa o combustível que funcionar, só canaliza pra evidência.
 
 dois CVEs a partir de um bypass é um resultado legal pro relatório, mas o timeline melhor seria um fix completo. se você mantém um editor ou sanitizador de rich text, os repositórios têm as checklists e evidências — vai quebrar as suas próprias coisas antes que alguém faça isso por você.
