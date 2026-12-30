@@ -6,7 +6,7 @@
   <meta name="description" content="Security research by Lucas Andreatta: public PoCs, reports, and advisories for vulnerabilities he found and disclosed.">
   <link rel="canonical" href="https://serial.experiments.network/security/">
   <link rel="icon" href="data:,">
-  <title>Security research — srl.exp.net</title>
+  <title>Security research - srl.exp.net</title>
   <style>
     :root { color-scheme: dark; font-family: ui-monospace, SFMono-Regular, Consolas, monospace; color: #d8cbb0; background: #0a0a0a; }
     * { box-sizing: border-box; }
@@ -43,15 +43,14 @@
     <h2 id="advisories-title">Published advisories</h2>
 
     <article class="entry">
-      <h3><a href="/security/froala-iframe-javascript-url-bypass/">CVE-2026-162745 — Froala WYSIWYG Editor 3.2.0–5.6.0 XSS</a></h3>
+      <h3><a href="/security/froala-iframe-javascript-url-bypass/">CVE-2026-162745: Stored and DOM-based XSS in a WYSIWYG editor</a></h3>
       <p class="meta">
-        Stored and DOM-based XSS via <code>iframe</code> <code>javascript:</code> URL normalization bypass ·
-        CWE-79 · CVSS 3.1 6.1 Medium · VulDB <a href="https://vuldb.com/vuln/467783">VDB-467783</a>
+        iframe URL normalization bypass · CWE-79 · CVSS 3.1 6.1 Medium ·
+        VulDB <a href="https://vuldb.com/vuln/467783">VDB-467783</a>
       </p>
       <p>
-        Froala's <code>sanitizeURL()</code> percent-encodes the colon in a <code>javascript:</code> URL, the
-        sanitizer keeps the iframe, and <code>html.set()</code> later replaces <code>%3A//</code> with
-        <code>://</code> after sanitization — rebuilding an executable scheme.
+        A sanitize-then-mutate flaw: markup passes sanitization, then a later normalization step
+        rebuilds an executable URL scheme. The proof of concept uses a benign marker.
       </p>
       <div class="links">
         <a href="/security/froala-iframe-javascript-url-bypass/">PoC &amp; advisory</a>
@@ -61,15 +60,15 @@
     </article>
 
     <article class="entry">
-      <h3><a href="/security/froala-5.6.1-encoded-colon-bypass/">CVE-2026-162746 — Froala 5.6.1 encoded-colon bypass</a></h3>
+      <h3><a href="/security/froala-5.6.1-encoded-colon-bypass/">CVE-2026-162746: Encoded-colon bypass of an incomplete fix</a></h3>
       <p class="meta">
         Stored and DOM-based XSS via pre-encoded colon in <code>iframe[src]</code> ·
         CWE-79 · CVSS 3.1 6.1 Medium · VulDB <a href="https://vuldb.com/vuln/467784">VDB-467784</a>
       </p>
       <p>
-        The 5.6.1 fix checked for a literal <code>javascript:</code> scheme before the URL was rebuilt, but
-        <code>html.set()</code> still restored <code>%3A//</code> to <code>://</code> afterward. Sending
-        <code>javascript%3A//…</code> bypassed the guard.
+        The patch checked for a literal script scheme before rebuilding the URL, but a later
+        normalization step still restored the encoded colon first. A pre-encoded variant got past
+        the guard.
       </p>
       <div class="links">
         <a href="/security/froala-5.6.1-encoded-colon-bypass/">PoC &amp; advisory</a>

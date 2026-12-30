@@ -13,19 +13,19 @@ fechando este mundo, abrindo o próximo.
 
 <section class="notes-guide" aria-labelledby="security-title">
     <h2 class="notes-guide__title" id="security-title">Pesquisa de segurança</h2>
-    <p class="notes-guide__lede">PoCs e advisories públicos dos bugs que encontrei e divulguei. Dois XSS no Froala Editor, aceitos pelo VulDB e com CVEs atribuídos.</p>
+    <p class="notes-guide__lede">PoCs e advisories públicos dos bugs que encontrei e divulguei. Dois CVEs aceitos pelo VulDB, cada um com PoC ao vivo, relatório e código.</p>
     <ul class="notes-guide__items">
         <li>
             <a class="notes-guide__item" href="/security/froala-iframe-javascript-url-bypass/">
-                <h3>CVE-2026-162745 · Froala 3.2.0–5.6.0</h3>
-                <p>Bypass de normalização de URL em iframe: o Froala sanitiza o markup e reconstrói o esquema executável depois da sanitização. VDB-467783.</p>
+                <h3>CVE-2026-162745 · XSS armazenado e DOM</h3>
+                <p>Bypass de normalização de URL em iframe: o sanitizador roda e depois um passo seguinte reconstrói um esquema executável. CWE-79 · VDB-467783.</p>
                 <span class="notes-guide__cta">[ abrir PoC &amp; advisory &rarr; ]</span>
             </a>
         </li>
         <li>
             <a class="notes-guide__item" href="/security/froala-5.6.1-encoded-colon-bypass/">
-                <h3>CVE-2026-162746 · Froala 5.6.1</h3>
-                <p>Bypass de dois-pontos codificados no guarda silencioso da 5.6.1: o fix olhou só o esquema literal e deixou a variante pré-codificada passar. VDB-467784.</p>
+                <h3>CVE-2026-162746 · Bypass de dois-pontos codificados</h3>
+                <p>Follow-up de um patch incompleto: o guarda verificou o esquema literal e deixou passar a variante pré-codificada. CWE-79 · VDB-467784.</p>
                 <span class="notes-guide__cta">[ abrir PoC &amp; advisory &rarr; ]</span>
             </a>
         </li>

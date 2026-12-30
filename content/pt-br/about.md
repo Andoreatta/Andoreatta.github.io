@@ -19,7 +19,7 @@ noIndent = true
 
 <dl class="profile-facts">
   <dt>Foco</dt><dd>AppSec · DevSecOps · pentest · red team · purple team · ISO 27001</dd>
-  <dt>Publicado</dt><dd>2 CVEs no Froala Editor, PoCs públicos e <a href="/notes/">notas de pentest</a></dd>
+  <dt>Publicado</dt><dd>2 CVEs, PoCs públicos e <a href="/notes/">notas de pentest</a></dd>
   <dt>Certificações</dt><dd>HTB CPTS · CRTA · MCRTA · ISC2 CC · EXIN ISFS</dd>
   <dt>Idiomas</dt><dd>Português · English · Русский</dd>
 </dl>
@@ -43,8 +43,8 @@ e AppSec até pentest interno, Active Directory e red team em AWS, Azure e GCP.
 
 Publico PoCs, relatórios e as evidências dos bugs que encontro. Tudo fica em [/security/](/security/).
 
-- **[CVE-2026-162745](https://vuldb.com/vuln/467783)** — XSS armazenado e baseado em DOM no Froala WYSIWYG Editor 3.2.0–5.6.0 via bypass de normalização de URL `javascript:` em `iframe` (CWE-79, CVSS 6.1). [PoC e advisory](/security/froala-iframe-javascript-url-bypass/) · [código](https://github.com/Andoreatta/CVE-2026-162745-froala-iframe-javascript-url-bypass).
-- **[CVE-2026-162746](https://vuldb.com/vuln/467784)** — bypass de dois-pontos codificados (encoded-colon) no Froala 5.6.1, contornando a correção incompleta da mesma falha de normalização de URL (CWE-79). [PoC e advisory](/security/froala-5.6.1-encoded-colon-bypass/) · [código](https://github.com/Andoreatta/CVE-2026-162746-froala-5.6.1-encoded-colon-bypass).
+- **[CVE-2026-162745](https://vuldb.com/vuln/467783)**: XSS armazenado e baseado em DOM em um editor WYSIWYG via bypass de normalização de URL em iframe (CWE-79, CVSS 6.1). [PoC e advisory](/security/froala-iframe-javascript-url-bypass/) · [código](https://github.com/Andoreatta/CVE-2026-162745-froala-iframe-javascript-url-bypass).
+- **[CVE-2026-162746](https://vuldb.com/vuln/467784)**: bypass de dois-pontos codificados na correção incompleta da mesma falha de normalização de URL (CWE-79). [PoC e advisory](/security/froala-5.6.1-encoded-colon-bypass/) · [código](https://github.com/Andoreatta/CVE-2026-162746-froala-5.6.1-encoded-colon-bypass).
 
 Write-up: [a correção silenciosa que não corrigiu nada](/pt-br/posts/froala-silent-fix-second-cve/).
 

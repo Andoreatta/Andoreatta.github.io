@@ -19,7 +19,7 @@ noIndent = true
 
 <dl class="profile-facts">
   <dt>Focus</dt><dd>AppSec · DevSecOps · pentest · red team · purple team · ISO 27001</dd>
-  <dt>Published</dt><dd>2 CVEs in Froala Editor, public PoCs, <a href="/notes/">pentesting notes</a></dd>
+  <dt>Published</dt><dd>2 CVEs, public PoCs, <a href="/notes/">pentesting notes</a></dd>
   <dt>Certifications</dt><dd>HTB CPTS · CRTA · MCRTA · ISC2 CC · EXIN ISFS</dd>
   <dt>Languages</dt><dd>Portuguese · English · Russian</dd>
 </dl>
@@ -44,8 +44,8 @@ Directory, and red teaming across AWS, Azure, and GCP.
 
 I publish PoCs, reports, and the evidence behind the bugs I find. Everything lives at [/security/](/security/).
 
-- **[CVE-2026-162745](https://vuldb.com/vuln/467783)** — Froala WYSIWYG Editor 3.2.0–5.6.0 stored and DOM-based XSS via `iframe` `javascript:` URL normalization bypass (CWE-79, CVSS 6.1). [PoC and advisory](/security/froala-iframe-javascript-url-bypass/) · [source](https://github.com/Andoreatta/CVE-2026-162745-froala-iframe-javascript-url-bypass).
-- **[CVE-2026-162746](https://vuldb.com/vuln/467784)** — Froala 5.6.1 encoded-colon bypass of the incomplete fix for the same URL normalization flaw (CWE-79). [PoC and advisory](/security/froala-5.6.1-encoded-colon-bypass/) · [source](https://github.com/Andoreatta/CVE-2026-162746-froala-5.6.1-encoded-colon-bypass).
+- **[CVE-2026-162745](https://vuldb.com/vuln/467783)**: stored and DOM-based XSS in a WYSIWYG editor via iframe URL normalization bypass (CWE-79, CVSS 6.1). [PoC and advisory](/security/froala-iframe-javascript-url-bypass/) · [source](https://github.com/Andoreatta/CVE-2026-162745-froala-iframe-javascript-url-bypass).
+- **[CVE-2026-162746](https://vuldb.com/vuln/467784)**: encoded-colon bypass of the incomplete fix for the same URL normalization flaw (CWE-79). [PoC and advisory](/security/froala-5.6.1-encoded-colon-bypass/) · [source](https://github.com/Andoreatta/CVE-2026-162746-froala-5.6.1-encoded-colon-bypass).
 
 Write-up: [the silent fix that fixed nothing](/posts/froala-silent-fix-second-cve/).
 
