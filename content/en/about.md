@@ -44,8 +44,22 @@ Directory, and red teaming across AWS, Azure, and GCP.
 
 I publish PoCs, reports, and the evidence behind the bugs I find. Everything lives at [/security/](/security/).
 
-- **[CVE-2026-162745](https://vuldb.com/vuln/467783)**: stored and DOM-based XSS in a WYSIWYG editor via iframe URL normalization bypass (CWE-79, CVSS 6.1). [PoC and advisory](/security/froala-iframe-javascript-url-bypass/) · [source](https://github.com/Andoreatta/CVE-2026-162745-froala-iframe-javascript-url-bypass).
-- **[CVE-2026-162746](https://vuldb.com/vuln/467784)**: encoded-colon bypass of the incomplete fix for the same URL normalization flaw (CWE-79). [PoC and advisory](/security/froala-5.6.1-encoded-colon-bypass/) · [source](https://github.com/Andoreatta/CVE-2026-162746-froala-5.6.1-encoded-colon-bypass).
+<div class="profile-research">
+  <article class="profile-research__item">
+    <p class="profile-research__title"><strong><a href="https://vuldb.com/vuln/467783">CVE-2026-162745</a></strong>: stored and DOM-based XSS in a WYSIWYG editor via iframe URL normalization bypass (CWE-79/CWE-94/CWE-74, CVSS 6.1 report, VulDB 4.3 problematic).</p>
+    <p class="profile-research__links">
+      <a href="/security/froala-iframe-javascript-url-bypass/">PoC and advisory</a>
+      <a href="https://github.com/Andoreatta/CVE-2026-162745-froala-iframe-javascript-url-bypass">source</a>
+    </p>
+  </article>
+  <article class="profile-research__item">
+    <p class="profile-research__title"><strong><a href="https://vuldb.com/vuln/467784">CVE-2026-162746</a></strong>: encoded-colon bypass of the incomplete fix for the same URL normalization flaw (CWE-79/CWE-94/CWE-74, VulDB 4.3 problematic).</p>
+    <p class="profile-research__links">
+      <a href="/security/froala-5.6.1-encoded-colon-bypass/">PoC and advisory</a>
+      <a href="https://github.com/Andoreatta/CVE-2026-162746-froala-5.6.1-encoded-colon-bypass">source</a>
+    </p>
+  </article>
+</div>
 
 Write-up: [the silent fix that fixed nothing](/posts/froala-silent-fix-second-cve/).
 

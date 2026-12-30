@@ -36,10 +36,11 @@
     #run-status { color: #8c7c66; font-size: 0.84rem; }
     .license-note { margin: 14px 0 0; padding: 10px 12px; border: 1px dashed #5b4650; color: #c1b492; font-size: 0.84rem; line-height: 1.55; }
     .license-note strong { color: #f08ca3; }
-    .tests { display: grid; grid-template-columns: repeat(auto-fit, minmax(430px, 1fr)); gap: 16px; }
-    .test { padding: 16px; border: 1px solid #3a3034; background: #100d0e; }
+    .tests { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(430px, 100%), 1fr)); gap: 16px; }
+    .tests > *, .test { min-width: 0; }
+    .test { padding: 16px; border: 1px solid #3a3034; background: #100d0e; overflow-x: auto; }
     .test code { color: #ffd0dc; }
-    .editor { min-height: 130px; margin: 12px 0; background: #fff; color: #172033; }
+    .editor { min-height: 130px; max-width: 100%; margin: 12px 0; background: #fff; color: #172033; overflow-x: auto; }
     .result { margin: 10px 0 0; padding: 10px 12px; border: 1px solid #3a3034; font-size: 0.84rem; line-height: 1.5; }
     .blocked { border-color: #4d7d5d; color: #9fe0b5; }
     .bypassed { border-color: #a83e58; color: #ffb3c7; }
@@ -52,7 +53,7 @@
     .guard { margin: 0; padding-left: 22px; }
     .guard li { margin-bottom: 8px; }
     .footer-note { margin-top: 26px; color: #8c7c66; font-size: 0.82rem; }
-    @media (max-width: 620px) { .tests { grid-template-columns: 1fr; } main { margin-top: 28px; } }
+    @media (max-width: 620px) { .tests { grid-template-columns: minmax(0, 1fr); } main { margin-top: 28px; } }
   </style>
 </head>
 <body>
@@ -65,9 +66,10 @@
     sanitization and is decoded back to <code>://</code> by <code>html.set()</code>.
   </p>
   <p class="meta">
-    Affected: <strong>Froala 5.6.1</strong> · CWE-79 · CVSS 3.1 6.1 Medium ·
+    Affected: <strong>Froala 5.6.1</strong> · CWE-79 · CVSS 3.1 6.1 Medium (report) ·
     Credit: Lucas Andreatta · <strong>CVE-2026-162746</strong> ·
     <a href="https://vuldb.com/vuln/467784" target="_blank" rel="noopener">VulDB VDB-467784</a>
+    · VulDB Meta Base 4.3 (problematic, temp 4.1) · CWE-79/CWE-94/CWE-74 · ATT&amp;CK T1059.007
   </p>
   <p class="muted">
     This is a separate follow-up to

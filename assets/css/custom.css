@@ -805,6 +805,74 @@ body:has(#content .profile-name) #content {
     font-size: 0.85rem;
 }
 
+/* Keep every homepage section on the same 56rem column. */
+#home .hero__content,
+#home #list-posts {
+    max-width: 56rem;
+}
+
+/* Long categories/tags wrap instead of clipping on narrow cards. */
+.feed-item > hgroup > div {
+    flex-wrap: wrap;
+    white-space: normal;
+}
+
+.feed-item > hgroup > div > span {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.25rem 0.4rem;
+    overflow: visible;
+    white-space: normal;
+}
+
+.feed-item > footer {
+    flex-wrap: wrap;
+    gap: 0.35rem 0.75rem;
+    white-space: normal;
+}
+
+.feed-item > footer > ul {
+    overflow: visible;
+    white-space: normal;
+}
+
+/* About: security research entries. */
+#content .profile-research {
+    display: grid;
+    gap: 0.85rem;
+    width: auto;
+    margin: 0 0 1.25rem;
+    padding: 0;
+    list-style: none;
+}
+
+#content .profile-research__item {
+    border: 1pt solid var(--g18s);
+    padding: 0.9rem 1rem;
+    background: var(--term-panel);
+}
+
+#content .profile-research__title {
+    width: auto;
+    margin: 0 0 0.55rem;
+    line-height: 1.55;
+}
+
+#content .profile-research__links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem 1.1rem;
+    width: auto;
+    margin: 0;
+    font-family: var(--tt);
+    font-size: 0.85rem;
+}
+
+#content .profile-research__links a {
+    text-decoration: none;
+}
+
 /* --------------------------------------------------------------------------
    Motion preferences
    -------------------------------------------------------------------------- */
@@ -826,6 +894,63 @@ body:has(#content .profile-name) #content {
 }
 
 @media (max-width: 640px) {
+    /* Keep the accessibility control compact instead of covering content. */
+    body > footer#body-footer {
+        position: fixed;
+        right: 0.65rem;
+        bottom: calc(0.65rem + env(safe-area-inset-bottom));
+        left: auto;
+        width: auto;
+        height: auto;
+        padding: 0;
+        gap: 0.4rem;
+        border: 0;
+        background: transparent;
+        pointer-events: none;
+        z-index: 30;
+    }
+
+    #body-footer > * {
+        pointer-events: auto;
+    }
+
+    #body-footer #has-a11y {
+        margin: 0;
+        border: 1pt solid var(--ac);
+        border-radius: 999px;
+        background: var(--bg);
+        box-shadow: 0 2px 14px #000a;
+    }
+
+    #has-a11y-summary {
+        padding: 0.45rem 0.55rem;
+        line-height: 1;
+    }
+
+    #has-a11y-summary > span,
+    #body-footer #useBionRead {
+        display: none !important;
+    }
+
+    #body-footer #to-top {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 2.25rem;
+        height: 2.25rem;
+        border: 1pt solid var(--g18);
+        border-radius: 999px;
+        background: var(--bg);
+    }
+
+    #a11y {
+        right: 0.65rem;
+        bottom: calc(4rem + env(safe-area-inset-bottom));
+        left: auto;
+        width: min(20rem, calc(100vw - 1.3rem));
+        max-height: calc(100vh - var(--vhead) - 5rem);
+    }
+
     #home .hero__content {
         padding-right: 1rem;
         padding-left: 1rem;

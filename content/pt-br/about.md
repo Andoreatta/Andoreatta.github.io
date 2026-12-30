@@ -43,8 +43,22 @@ e AppSec até pentest interno, Active Directory e red team em AWS, Azure e GCP.
 
 Publico PoCs, relatórios e as evidências dos bugs que encontro. Tudo fica em [/security/](/security/).
 
-- **[CVE-2026-162745](https://vuldb.com/vuln/467783)**: XSS armazenado e baseado em DOM em um editor WYSIWYG via bypass de normalização de URL em iframe (CWE-79, CVSS 6.1). [PoC e advisory](/security/froala-iframe-javascript-url-bypass/) · [código](https://github.com/Andoreatta/CVE-2026-162745-froala-iframe-javascript-url-bypass).
-- **[CVE-2026-162746](https://vuldb.com/vuln/467784)**: bypass de dois-pontos codificados na correção incompleta da mesma falha de normalização de URL (CWE-79). [PoC e advisory](/security/froala-5.6.1-encoded-colon-bypass/) · [código](https://github.com/Andoreatta/CVE-2026-162746-froala-5.6.1-encoded-colon-bypass).
+<div class="profile-research">
+  <article class="profile-research__item">
+    <p class="profile-research__title"><strong><a href="https://vuldb.com/vuln/467783">CVE-2026-162745</a></strong>: XSS armazenado e baseado em DOM em um editor WYSIWYG via bypass de normalização de URL em iframe (CWE-79/CWE-94/CWE-74, CVSS 6.1 do relatório, VulDB 4.3 problematic).</p>
+    <p class="profile-research__links">
+      <a href="/security/froala-iframe-javascript-url-bypass/">PoC e advisory</a>
+      <a href="https://github.com/Andoreatta/CVE-2026-162745-froala-iframe-javascript-url-bypass">código</a>
+    </p>
+  </article>
+  <article class="profile-research__item">
+    <p class="profile-research__title"><strong><a href="https://vuldb.com/vuln/467784">CVE-2026-162746</a></strong>: bypass de dois-pontos codificados na correção incompleta da mesma falha de normalização de URL (CWE-79/CWE-94/CWE-74, VulDB 4.3 problematic).</p>
+    <p class="profile-research__links">
+      <a href="/security/froala-5.6.1-encoded-colon-bypass/">PoC e advisory</a>
+      <a href="https://github.com/Andoreatta/CVE-2026-162746-froala-5.6.1-encoded-colon-bypass">código</a>
+    </p>
+  </article>
+</div>
 
 Write-up: [a correção silenciosa que não corrigiu nada](/pt-br/posts/froala-silent-fix-second-cve/).
 
