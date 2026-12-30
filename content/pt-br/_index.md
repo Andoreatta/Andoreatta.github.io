@@ -4,10 +4,34 @@ translationKey = 'home'
 +++
 
 {{< lain-hero >}}
+**Lucas Andreatta** — Application Security Engineer na AI/R. AppSec, DevSecOps, pentest, red team e purple team. Leio código com olhar de atacante, quebro coisas com permissão e publico a evidência.
+
 fechando este mundo, abrindo o próximo.
 
 <a class="profile-more" href="/pt-br/about/">[ mais sobre mim → ]</a>
 {{< /lain-hero >}}
+
+<section class="notes-guide" aria-labelledby="security-title">
+    <h2 class="notes-guide__title" id="security-title">Pesquisa de segurança</h2>
+    <p class="notes-guide__lede">PoCs e advisories públicos dos bugs que encontrei e divulguei. Dois XSS no Froala Editor, aceitos pelo VulDB e com CVEs atribuídos.</p>
+    <ul class="notes-guide__items">
+        <li>
+            <a class="notes-guide__item" href="/security/froala-iframe-javascript-url-bypass/">
+                <h3>CVE-2026-162745 · Froala 3.2.0–5.6.0</h3>
+                <p>Bypass de normalização de URL em iframe: o Froala sanitiza o markup e reconstrói o esquema executável depois da sanitização. VDB-467783.</p>
+                <span class="notes-guide__cta">[ abrir PoC &amp; advisory &rarr; ]</span>
+            </a>
+        </li>
+        <li>
+            <a class="notes-guide__item" href="/security/froala-5.6.1-encoded-colon-bypass/">
+                <h3>CVE-2026-162746 · Froala 5.6.1</h3>
+                <p>Bypass de dois-pontos codificados no guarda silencioso da 5.6.1: o fix olhou só o esquema literal e deixou a variante pré-codificada passar. VDB-467784.</p>
+                <span class="notes-guide__cta">[ abrir PoC &amp; advisory &rarr; ]</span>
+            </a>
+        </li>
+    </ul>
+    <p class="notes-guide__note">Todos os advisories e PoCs: <a href="/security/">/security/</a> · write-up: <a href="/pt-br/posts/froala-silent-fix-second-cve/">a correção silenciosa que não corrigiu nada</a>.</p>
+</section>
 
 <section class="notes-guide" aria-labelledby="notes-guide-title">
     <h2 class="notes-guide__title" id="notes-guide-title">Como usar as notas</h2>

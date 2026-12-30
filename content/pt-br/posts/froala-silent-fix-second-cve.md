@@ -33,7 +33,7 @@ e o esquema executável simplesmente... volta. o browser decodifica `%0a` como n
 
 funcionou nas versões oficiais que testei, tanto no build empacotado quanto no core da 5.6.0, com `htmlExecuteScripts: false`, e com DOMPurify 3.5.0 ativo — global, explícito via `editor.opts.DOMPurify` ou ausente. o DOMPurify até rodou, só não serviu de nada: ele viu a URL codificada, e a mutação feia aconteceu depois que ele já tinha terminado.
 
-resumo: a ordem tá errada — sanitiza → muta → nunca mais confere a string final. relatório completo, PoC e evidências estão em [froala-iframe-javascript-url-bypass](https://github.com/Andoreatta/froala-iframe-javascript-url-bypass) e na [página de divulgação](https://serial.experiments.network/security/froala-iframe-javascript-url-bypass/).
+resumo: a ordem tá errada — sanitiza → muta → nunca mais confere a string final. relatório completo, PoC e evidências estão em [froala-iframe-javascript-url-bypass](https://github.com/Andoreatta/CVE-2026-162745-froala-iframe-javascript-url-bypass) e na [página de divulgação](https://serial.experiments.network/security/froala-iframe-javascript-url-bypass/).
 
 ## aí a 5.6.1 apareceu com um fix silencioso
 
@@ -87,7 +87,7 @@ o guarda vê `javascript%3A//...`, não `javascript://...`, retorna false e deix
 - `form action="javascript%3A//..."`
 - builds empacotado e core, DOMPurify desligado, global ou explícito
 
-os casos que não funcionaram também ajudaram: `html.insert()` não aplica a restauração, `%3a` minúsculo não volta, dois-pontos codificados duas vezes (`%253A`) e barras codificadas (`%3A%2F%2F`) não executam, e dois-pontos como entidade HTML são bloqueados. matriz final: 123 registros — 61 bypass, 58 bloqueados, 4 informativos. PoC lado a lado, trechos de código e metodologia estão em [froala-5.6.1-encoded-colon-bypass](https://github.com/Andoreatta/froala-5.6.1-encoded-colon-bypass) e na [página da 5.6.1](https://serial.experiments.network/security/froala-5.6.1-encoded-colon-bypass/).
+os casos que não funcionaram também ajudaram: `html.insert()` não aplica a restauração, `%3a` minúsculo não volta, dois-pontos codificados duas vezes (`%253A`) e barras codificadas (`%3A%2F%2F`) não executam, e dois-pontos como entidade HTML são bloqueados. matriz final: 123 registros — 61 bypass, 58 bloqueados, 4 informativos. PoC lado a lado, trechos de código e metodologia estão em [froala-5.6.1-encoded-colon-bypass](https://github.com/Andoreatta/CVE-2026-162746-froala-5.6.1-encoded-colon-bypass) e na [página da 5.6.1](https://serial.experiments.network/security/froala-5.6.1-encoded-colon-bypass/).
 
 ## por que virou CVE #2
 

@@ -1,6 +1,6 @@
 +++
 title = 'Sobre'
-description = 'Lucas Andreatta — AppSec, pentest e red team.'
+description = 'Lucas Andreatta — Application Security Engineer, AppSec, pentest, red team e pesquisador de CVEs.'
 translationKey = 'about'
 noIndent = true
 +++
@@ -9,13 +9,20 @@ noIndent = true
 
 <h2 class="profile-name">Lucas Andreatta</h2>
 
-<p class="profile-role">AppSec &amp; Pentester</p>
-<p class="profile-location">Curitiba, Paraná, Brasil · Português · English · Русский</p>
+<p class="profile-role">Application Security Engineer @ AI/R</p>
+<p class="profile-location">Curitiba, Paraná, Brasil</p>
 
 <nav class="profile-links" aria-label="Perfis">
   <a href="https://www.linkedin.com/in/lucas-andreatta1/" rel="me noopener" target="_blank">[ linkedin ]</a>
   <a href="https://github.com/andoreatta" rel="me noopener" target="_blank">[ github ]</a>
 </nav>
+
+<dl class="profile-facts">
+  <dt>Foco</dt><dd>AppSec · DevSecOps · pentest · red team · purple team · ISO 27001</dd>
+  <dt>Publicado</dt><dd>2 CVEs no Froala Editor, PoCs públicos e <a href="/notes/">notas de pentest</a></dd>
+  <dt>Certificações</dt><dd>HTB CPTS · CRTA · MCRTA · ISC2 CC · EXIN ISFS</dd>
+  <dt>Idiomas</dt><dd>Português · English · Русский</dd>
+</dl>
 
 Sou desenvolvedor e acabei migrando para segurança. Hoje trabalho entre código e
 infraestrutura: leio aplicações por dentro, testo como atacante e ajudo o time a
@@ -32,6 +39,15 @@ e AppSec até pentest interno, Active Directory e red team em AWS, Azure e GCP.
 - **Ambientes internos e Active Directory** — enumeração, abuso de ACLs, Kerberoasting, AS-REP Roasting, movimentação lateral e caminhos até Domain Admin.
 - **Cloud offensive security** — enumeração de serviços, IAM/RBAC, tokens, compute e storage em AWS, Azure e GCP, com cenários alinhados ao MITRE ATT&CK Cloud.
 
+## Pesquisa de segurança
+
+Publico PoCs, relatórios e as evidências dos bugs que encontro. Tudo fica em [/security/](/security/).
+
+- **[CVE-2026-162745](https://vuldb.com/vuln/467783)** — XSS armazenado e baseado em DOM no Froala WYSIWYG Editor 3.2.0–5.6.0 via bypass de normalização de URL `javascript:` em `iframe` (CWE-79, CVSS 6.1). [PoC e advisory](/security/froala-iframe-javascript-url-bypass/) · [código](https://github.com/Andoreatta/CVE-2026-162745-froala-iframe-javascript-url-bypass).
+- **[CVE-2026-162746](https://vuldb.com/vuln/467784)** — bypass de dois-pontos codificados (encoded-colon) no Froala 5.6.1, contornando a correção incompleta da mesma falha de normalização de URL (CWE-79). [PoC e advisory](/security/froala-5.6.1-encoded-colon-bypass/) · [código](https://github.com/Andoreatta/CVE-2026-162746-froala-5.6.1-encoded-colon-bypass).
+
+Write-up: [a correção silenciosa que não corrigiu nada](/pt-br/posts/froala-silent-fix-second-cve/).
+
 ## Certificações
 
 <ul class="profile-certs">
@@ -47,7 +63,8 @@ e AppSec até pentest interno, Active Directory e red team em AWS, Azure e GCP.
 ## Experiência
 
 <ol class="profile-timeline">
-  <li><span class="when">2026–atual</span><span class="what"><strong>Analista de Segurança da Informação</strong> · Compwire</span></li>
+  <li><span class="when">2026–atual</span><span class="what"><strong>Application Security Engineer</strong> · AI/R</span></li>
+  <li><span class="when">2026</span><span class="what"><strong>Analista de Segurança da Informação</strong> · Compwire</span></li>
   <li><span class="when">2026</span><span class="what"><strong>Analista de Segurança da Informação</strong> · L8 Security</span></li>
   <li><span class="when">2024–2026</span><span class="what"><strong>Analista de Segurança da Informação</strong> · Contego Security</span></li>
   <li><span class="when">2023–2024</span><span class="what"><strong>Desenvolvedor .NET</strong> · Fingertech</span></li>

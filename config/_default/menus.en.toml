@@ -11,10 +11,16 @@
     weight = 2
 
 [[main]]
+    name = 'Security'
+    identifier = 'security'
+    url = '/security/'
+    weight = 3
+
+[[main]]
     name = 'About'
     identifier = 'about'
     pageRef = '/about'
-    weight = 3
+    weight = 4
 
 [[footer]]
     name = 'LinkedIn'

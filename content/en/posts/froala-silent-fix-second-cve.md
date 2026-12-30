@@ -33,7 +33,7 @@ and the executable scheme is just... back. browser decodes `%0a` to a newline, n
 
 it worked across the stock releases I tested, both packaged and core builds of 5.6.0, with `htmlExecuteScripts: false`, and with DOMPurify 3.5.0 active — global, explicit through `editor.opts.DOMPurify`, or absent. DOMPurify did run, it just didn't matter: it saw the encoded URL, and the ugly mutation happened after it was already done.
 
-tl;dr the order is wrong: sanitize → mutate → never check the final string again. full report, PoC, and evidence are in [froala-iframe-javascript-url-bypass](https://github.com/Andoreatta/froala-iframe-javascript-url-bypass) and on the [disclosure page](https://serial.experiments.network/security/froala-iframe-javascript-url-bypass/).
+tl;dr the order is wrong: sanitize → mutate → never check the final string again. full report, PoC, and evidence are in [froala-iframe-javascript-url-bypass](https://github.com/Andoreatta/CVE-2026-162745-froala-iframe-javascript-url-bypass) and on the [disclosure page](https://serial.experiments.network/security/froala-iframe-javascript-url-bypass/).
 
 ## then 5.6.1 showed up with a silent fix
 
@@ -87,7 +87,7 @@ uppercase `%3A` matters because the restore replace is case-sensitive — lowerc
 - `form action="javascript%3A//..."`
 - packaged and core builds, DOMPurify off, global, or explicit
 
-the stuff that didn't work was useful too: `html.insert()` doesn't apply the restore, lowercase `%3a` is dead, double-encoded colons (`%253A`) and encoded slashes (`%3A%2F%2F`) don't execute, and entity-encoded colons get blocked. final matrix: 123 records — 61 bypass, 58 blocked, 4 informational. side-by-side PoC, source excerpts, and methodology are in [froala-5.6.1-encoded-colon-bypass](https://github.com/Andoreatta/froala-5.6.1-encoded-colon-bypass) and on the [5.6.1 page](https://serial.experiments.network/security/froala-5.6.1-encoded-colon-bypass/).
+the stuff that didn't work was useful too: `html.insert()` doesn't apply the restore, lowercase `%3a` is dead, double-encoded colons (`%253A`) and encoded slashes (`%3A%2F%2F`) don't execute, and entity-encoded colons get blocked. final matrix: 123 records — 61 bypass, 58 blocked, 4 informational. side-by-side PoC, source excerpts, and methodology are in [froala-5.6.1-encoded-colon-bypass](https://github.com/Andoreatta/CVE-2026-162746-froala-5.6.1-encoded-colon-bypass) and on the [5.6.1 page](https://serial.experiments.network/security/froala-5.6.1-encoded-colon-bypass/).
 
 ## why this became CVE #2
 

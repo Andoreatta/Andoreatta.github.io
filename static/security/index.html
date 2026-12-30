@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Security research by Lucas Andreatta: public PoCs, reports, and advisories for vulnerabilities he found and disclosed.">
+  <link rel="canonical" href="https://serial.experiments.network/security/">
+  <link rel="icon" href="data:,">
+  <title>Security research — srl.exp.net</title>
+  <style>
+    :root { color-scheme: dark; font-family: ui-monospace, SFMono-Regular, Consolas, monospace; color: #d8cbb0; background: #0a0a0a; }
+    * { box-sizing: border-box; }
+    body { margin: 0; }
+    main { width: min(920px, calc(100% - 32px)); margin: 48px auto 64px; }
+    .eyebrow { margin: 0 0 10px; color: #d2738a; font-size: 0.8rem; letter-spacing: 0.08em; text-transform: uppercase; }
+    h1 { margin: 0; color: #f08ca3; font-size: clamp(1.5rem, 4vw, 2.3rem); line-height: 1.2; }
+    h2 { margin: 0 0 8px; color: #f08ca3; font-size: 1.05rem; line-height: 1.3; }
+    p, li { line-height: 1.6; }
+    a { color: #e08ba0; }
+    .lead { max-width: 70ch; color: #c1b492; }
+    .panel { margin-top: 22px; padding: 20px; border: 1px solid #3a3034; background: #141011; }
+    .panel p:last-child { margin-bottom: 0; }
+    .entry { margin-top: 18px; padding-top: 16px; border-top: 1px solid #3a3034; }
+    .entry:first-of-type { margin-top: 16px; padding-top: 0; border-top: 0; }
+    .meta { margin: 6px 0 10px; color: #a5947c; font-size: 0.84rem; line-height: 1.6; }
+    .links { display: flex; flex-wrap: wrap; gap: 14px; margin: 12px 0 0; font-size: 0.88rem; }
+    .links a { border-bottom: 1px solid #5b4650; padding-bottom: 2px; text-decoration: none; }
+    .links a:hover, .links a:focus { border-color: #f08ca3; color: #f8e9ee; }
+    code { color: #ffd0dc; }
+    .footer-note { margin-top: 26px; color: #8c7c66; font-size: 0.82rem; line-height: 1.6; }
+  </style>
+</head>
+<body>
+<main>
+  <p class="eyebrow">Security research · advisories &amp; PoCs</p>
+  <h1>Security research</h1>
+  <p class="lead">
+    Public proofs of concept, reports, and advisories for vulnerabilities I found and disclosed.
+    All PoCs use benign markers only and are meant for systems you own or are authorized to test.
+  </p>
+
+  <section class="panel" aria-labelledby="advisories-title">
+    <h2 id="advisories-title">Published advisories</h2>
+
+    <article class="entry">
+      <h3><a href="/security/froala-iframe-javascript-url-bypass/">CVE-2026-162745 — Froala WYSIWYG Editor 3.2.0–5.6.0 XSS</a></h3>
+      <p class="meta">
+        Stored and DOM-based XSS via <code>iframe</code> <code>javascript:</code> URL normalization bypass ·
+        CWE-79 · CVSS 3.1 6.1 Medium · VulDB <a href="https://vuldb.com/vuln/467783">VDB-467783</a>
+      </p>
+      <p>
+        Froala's <code>sanitizeURL()</code> percent-encodes the colon in a <code>javascript:</code> URL, the
+        sanitizer keeps the iframe, and <code>html.set()</code> later replaces <code>%3A//</code> with
+        <code>://</code> after sanitization — rebuilding an executable scheme.
+      </p>
+      <div class="links">
+        <a href="/security/froala-iframe-javascript-url-bypass/">PoC &amp; advisory</a>
+        <a href="https://github.com/Andoreatta/CVE-2026-162745-froala-iframe-javascript-url-bypass">GitHub repo</a>
+        <a href="https://vuldb.com/vuln/467783">VulDB entry</a>
+      </div>
+    </article>
+
+    <article class="entry">
+      <h3><a href="/security/froala-5.6.1-encoded-colon-bypass/">CVE-2026-162746 — Froala 5.6.1 encoded-colon bypass</a></h3>
+      <p class="meta">
+        Stored and DOM-based XSS via pre-encoded colon in <code>iframe[src]</code> ·
+        CWE-79 · CVSS 3.1 6.1 Medium · VulDB <a href="https://vuldb.com/vuln/467784">VDB-467784</a>
+      </p>
+      <p>
+        The 5.6.1 fix checked for a literal <code>javascript:</code> scheme before the URL was rebuilt, but
+        <code>html.set()</code> still restored <code>%3A//</code> to <code>://</code> afterward. Sending
+        <code>javascript%3A//…</code> bypassed the guard.
+      </p>
+      <div class="links">
+        <a href="/security/froala-5.6.1-encoded-colon-bypass/">PoC &amp; advisory</a>
+        <a href="https://github.com/Andoreatta/CVE-2026-162746-froala-5.6.1-encoded-colon-bypass">GitHub repo</a>
+        <a href="https://vuldb.com/vuln/467784">VulDB entry</a>
+      </div>
+    </article>
+  </section>
+
+  <p class="footer-note">
+    Write-up: <a href="/posts/froala-silent-fix-second-cve/">The silent fix that fixed nothing</a>
+    (<a href="/pt-br/posts/froala-silent-fix-second-cve/">PT</a>) ·
+    <a href="/about/">About</a> · <a href="https://github.com/Andoreatta">GitHub</a> · <a href="/">Home</a>
+  </p>
+</main>
+</body>
+</html>
