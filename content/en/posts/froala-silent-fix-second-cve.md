@@ -44,7 +44,26 @@ honestly? I only went this hard because the first report got ignored — no resp
 1. `hasScriptScheme()` strips control characters and checks for a literal `javascript:` or `vbscript:` scheme.
 2. a new IFRAME/EMBED post-filter looks at the raw attribute and removes it if it sees the same literal scheme.
 
-cool, both block my exact original payload. except both checks run *before* the URL gets rebuilt. the `%3A//` → `://` replace was still sitting in `html.set()`. `sanitizeURL()` still preserved an existing `%3A`. DOMPurify still got `ALLOW_UNKNOWN_PROTOCOLS: true` and a URL that didn't look like javascript.
+when I actually read `hasScriptScheme()`, the problem was staring right at me:
+
+```js
+function hasScriptScheme(value) {
+  return typeof value === 'string' &&
+    /^(?:javascript|vbscript):/i.test(
+      value.replace(/[\s\u0000-\u001f\u007f-\u009f]/g, '')
+    );
+}
+```
+
+the regex only matches a literal colon. then I scrolled down to `html.set()` and saw the old post-sanitize line was still alive and well:
+
+```js
+value = value.replace(/%3A\/\//g, "://");
+```
+
+that was the whole "aha" moment. the new guard checks for `javascript:` before the URL is rebuilt, but `sanitizeURL()` still preserves an existing `%3A`, DOMPurify still gets `ALLOW_UNKNOWN_PROTOCOLS: true` with an allowlist that permits `iframe` + `src`, and `html.set()` still turns `%3A//` back into `://` *after* the guard and *after* DOMPurify already ran.
+
+the guard and the restore step are looking at two different moments in time: the guard sees the encoded form, the restore decodes it later. I didn't need a new gadget — I just needed to pre-encode the colon so the guard sees `javascript%3A//...` instead of `javascript://...`.
 
 so I asked the obvious question: what if the colon is already encoded before the new check runs?
 

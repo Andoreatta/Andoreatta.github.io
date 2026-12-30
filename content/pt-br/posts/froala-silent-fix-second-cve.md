@@ -44,7 +44,26 @@ sinceramente? eu só fui tão fundo porque o primeiro report foi ignorado — se
 1. `hasScriptScheme()` tira caracteres de controle e procura um esquema literal `javascript:` ou `vbscript:`.
 2. um pós-filtro novo de IFRAME/EMBED olha o valor bruto do atributo e remove se achar o mesmo esquema literal.
 
-beleza, os dois bloqueiam o meu payload original exato. só que os dois rodam *antes* de a URL ser reconstruída. o replace `%3A//` → `://` continuava lá no `html.set()`. o `sanitizeURL()` continuava preservando um `%3A` que já existia. o DOMPurify continuava recebendo `ALLOW_UNKNOWN_PROTOCOLS: true` e uma URL com cara de esquema desconhecido.
+quando eu finalmente li o `hasScriptScheme()`, o problema tava literalmente na minha cara:
+
+```js
+function hasScriptScheme(value) {
+  return typeof value === 'string' &&
+    /^(?:javascript|vbscript):/i.test(
+      value.replace(/[\s\u0000-\u001f\u007f-\u009f]/g, '')
+    );
+}
+```
+
+a regex só bate em dois-pontos literal. aí desci até o `html.set()` e vi que a linha antiga de pós-sanitização continuava vivíssima:
+
+```js
+value = value.replace(/%3A\/\//g, "://");
+```
+
+foi esse o "aha". o guarda novo confere o `javascript:` antes de a URL ser reconstruída, mas o `sanitizeURL()` continua preservando um `%3A` que já existia, o DOMPurify continua recebendo `ALLOW_UNKNOWN_PROTOCOLS: true` com uma allowlist que permite `iframe` + `src`, e o `html.set()` continua virando `%3A//` de volta em `://` *depois* do guarda e *depois* do DOMPurify já ter rodado.
+
+ou seja, o guarda e o passo de restauração olham pra dois momentos diferentes: o guarda vê a forma codificada, a restauração decodifica depois. eu não precisava de gadget novo — só precisava codificar os dois-pontos antes, pro guarda ver `javascript%3A//...` em vez de `javascript://...`.
 
 então fiz a pergunta óbvia: e se os dois-pontos já estiverem codificados antes do check novo rodar?
 
